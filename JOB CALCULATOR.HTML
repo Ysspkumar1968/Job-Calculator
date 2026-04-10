@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Manpower Job Calculator</title>
+  <style>
+    :root{
+      --bg1:#0b1220;
+      --bg2:#0f1b33;
+      --card:#0e1730;
+      --card2:#0b142a;
+      --line:rgba(255,255,255,.10);
+      --text:#eaf0ff;
+      --muted:#a9b6d6;
+      --accent:#22c55e;
+      --accent2:#60a5fa;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --shadow: 0 18px 40px rgba(0,0,0,.45);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 10% 0%, #1c2b55 0%, transparent 60%),
+        radial-gradient(1000px 600px at 90% 20%, #123a5a 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+    }
+
+    .calc{
+      width:min(980px, 100%);
+      border-radius:26px;
+      overflow:hidden;
+      box-shadow: var(--shadow);
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:16px 18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      border-bottom:1px solid var(--line);
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .dot{width:12px;height:12px;border-radius:999px;background:var(--accent)}
+    .brand h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.4px;
+      font-weight:800;
+    }
+    .brand small{
+      display:block;
+      color:var(--muted);
+      font-weight:600;
+      margin-top:2px;
+      font-size:12px;
+    }
+
+    .chip{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+      background:rgba(0,0,0,.20);
+    }
+
+    .content{
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap:0;
+    }
+
+    @media (max-width: 900px){
+      .content{grid-template-columns: 1fr;}
+    }
+
+    /* Left panel (inputs & buttons) */
+    .panel{
+      padding:16px;
+      background: linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.05));
+      border-right:1px solid var(--line);
+    }
+    @media (max-width: 900px){
+      .panel{border-right:none;border-bottom:1px solid var(--line);}
+    }
+
+    .display{
+      border-radius:18px;
+      background: linear-gradient(180deg, #081028, #050a18);
+      border:1px solid rgba(96,165,250,.25);
+      padding:14px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+    }
+    .display .label{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.5px;
+      text-transform:uppercase;
+    }
+    .display .big{
+      margin-top:8px;
+      font-size:34px;
+      line-height:1.15;
+      font-weight:900;
+      letter-spacing:1px;
+      color:#f8fbff;
+      text-shadow: 0 0 18px rgba(96,165,250,.18);
+      word-break:break-word;
+    }
+    .display .sub{
+      margin-top:6px;
+      color:rgba(234,240,255,.75);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      white-space:pre-wrap;
+    }
+
+    .inputs{
+      margin-top:14px;
+      display:grid;
+      gap:10px;
+    }
+    .field{
+      background:rgba(0,0,0,.18);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px;
+    }
+    label{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:12px;
+      font-weight:800;
+      color:var(--muted);
+      letter-spacing:.3px;
+      text-transform:uppercase;
+      margin-bottom:8px;
+    }
+    label span{
+      font-size:11px;
+      font-weight:700;
+      color:rgba(169,182,214,.8);
+      text-transform:none;
+      letter-spacing:0;
+    }
+    input[type="datetime-local"]{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      font-size:15px;
+      font-weight:700;
+      outline:none;
+    }
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator{
+      filter: invert(1);
+      opacity:.85;
+      cursor:pointer;
+    }
+
+    .btns{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    button{
+      border:0;
+      border-radius:16px;
+      padding:12px 12px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:14px;
+      letter-spacing:.3px;
+      transition: transform .05s ease, filter .15s ease;
+      user-select:none;
+    }
+    button:active{ transform: translateY(1px) scale(.99); }
+
+    .b-calc{ background: linear-gradient(180deg, #22c55e, #16a34a); color:#04200f; }
+    .b-ex  { background: linear-gradient(180deg, #60a5fa, #2563eb); color:#06122a; }
+    .b-clear{ background: linear-gradient(180deg, #fbbf24, #f59e0b); color:#2a1700; }
+    .b-copy{ background: linear-gradient(180deg, #e5e7eb, #9ca3af); color:#0b1220; }
+
+    .error{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(239,68,68,.35);
+      background: rgba(239,68,68,.12);
+      color:#fecaca;
+      font-weight:800;
+      font-size:13px;
+      display:none;
+    }
+
+    .hint{
+      margin-top:10px;
+      color:rgba(169,182,214,.85);
+      font-size:12px;
+      line-height:1.35;
+    }
+
+    /* Right panel (details) */
+    .details{
+      padding:16px;
+      background: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.02));
+    }
+
+    .cards{
+      display:grid;
+      gap:12px;
+    }
+
+    .card{
+      border-radius:18px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      padding:12px;
+    }
+    .card h3{
+      margin:0 0 8px;
+      font-size:13px;
+      letter-spacing:.4px;
+      text-transform:uppercase;
+      color:var(--muted);
+      font-weight:900;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12.5px;
+      white-space:pre-wrap;
+      color:rgba(234,240,255,.92);
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      font-size:12px;
+      font-weight:900;
+      color:var(--muted);
+      background:rgba(0,0,0,.22);
+    }
+    .badge i{
+      width:10px;height:10px;border-radius:999px;background:var(--accent2);
+      display:inline-block;
+      box-shadow:0 0 0 3px rgba(96,165,250,.12);
+    }
+
+    .footerNote{
+      margin-top:12px;
+      color:rgba(169,182,214,.8);
+      font-size:12px;
+      line-height:1.35;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="calc">
+    <div class="topbar">
+      <div class="brand">
+        <div class="dot"></div>
+        <div>
+          <h1>Manpower Job Calculator</h1>
+          <small>Enter From / To date-time → get Total + Split (overnight)</small>
+        </div>
+      </div>
+      <div class="chip" id="tzChip">Timezone: Local</div>
+    </div>
+
+    <div class="content">
+      <!-- LEFT -->
+      <div class="panel">
+        <div class="display">
+          <div class="label">Total Worked</div>
+          <div class="big" id="bigTotal">0d 0h 0m 0s</div>
+          <div class="sub" id="subTotal">Total Seconds: 0</div>
+        </div>
+
+        <div class="inputs">
+          <div class="field">
+            <label>From Date & Time <span>(Start)</span></label>
+            <input id="fromDT" type="datetime-local" />
+          </div>
+
+          <div class="field">
+            <label>To Date & Time <span>(Finish)</span></label>
+            <input id="toDT" type="datetime-local" />
+          </div>
+        </div>
+
+        <div class="btns">
+          <button class="b-calc" id="calcBtn" type="button">CALCULATE</button>
+          <button class="b-ex" id="exBtn" type="button">EXAMPLE</button>
+          <button class="b-clear" id="clrBtn" type="button">CLEAR</button>
+          <button class="b-copy" id="copyBtn" type="button">COPY RESULT</button>
+        </div>
+
+        <div class="error" id="errBox"></div>
+
+        <div class="hint">
+          ✔ Overnight example: <b>11:00 PM → 4:00 AM</b><br/>
+          ✔ Shows split into two results automatically.
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="details">
+        <div class="badge"><i></i> Detailed Output</div>
+
+        <div class="cards" style="margin-top:12px;">
+          <div class="card">
+            <h3>Start / End</h3>
+            <div class="mono" id="startEnd">From: -\nTo:   -</div>
+          </div>
+
+          <div class="card">
+            <h3>Split Result</h3>
+            <div class="mono" id="splitOut">No data yet.</div>
+          </div>
+        </div>
+
+        <div class="footerNote">
+          Tip: Save file as <b>jobcalculator.html</b> (not .txt) and open in Chrome/Edge.
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const fromEl = document.getElementById('fromDT');
+  const toEl   = document.getElementById('toDT');
+
+  const bigTotal = document.getElementById('bigTotal');
+  const subTotal = document.getElementById('subTotal');
+  const startEnd = document.getElementById('startEnd');
+  const splitOut = document.getElementById('splitOut');
+
+  const errBox = document.getElementById('errBox');
+  const tzChip = document.getElementById('tzChip');
+
+  // timezone chip
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "Local");
+  tzChip.textContent = "Timezone: " + tz;
+
+  document.getElementById('calcBtn').addEventListener('click', calculate);
+  document.getElementById('exBtn').addEventListener('click', fillExample);
+  document.getElementById('clrBtn').addEventListener('click', clearAll);
+  document.getElementById('copyBtn').addEventListener('click', copyResult);
+
+  function pad2(n){ return String(n).padStart(2,'0'); }
+
+  function dtStr(d){
+    return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())+" "
+      +pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds());
+  }
+
+  function format(ms){
+    const totalSeconds = Math.floor(ms/1000);
+    const days = Math.floor(totalSeconds/86400);
+    const rem1 = totalSeconds % 86400;
+    const hours = Math.floor(rem1/3600);
+    const rem2 = rem1 % 3600;
+    const minutes = Math.floor(rem2/60);
+    const seconds = rem2 % 60;
+    return {days,hours,minutes,seconds,totalSeconds};
+  }
+
+  function sameDay(a,b){
+    return a.getFullYear()==b.getFullYear() && a.getMonth()==b.getMonth() && a.getDate()==b.getDate();
+  }
+
+  function startOfDay(d){
+    const x = new Date(d);
+    x.setHours(0,0,0,0);
+    return x;
+  }
+
+  function endOfDay(d){
+    const x = new Date(d);
+    x.setHours(23,59,59,999);
+    return x;
+  }
+
+  function addDays(d,n){
+    const x = new Date(d);
+    x.setDate(x.getDate()+n);
+    return x;
+  }
+
+  function splitParts(from,to){
+    if (sameDay(from,to)) return [];
+
+    const parts = [];
+    const p1End = endOfDay(from);
+    parts.push({label:`Day-1 (${from.toDateString()})`, start:new Date(from), end:p1End, ms:(p1End-from)});
+
+    let cursor = startOfDay(addDays(from,1));
+    const lastStart = startOfDay(to);
+
+    while(cursor < lastStart){
+      const dEnd = endOfDay(cursor);
+      parts.push({label:`Full Day (${cursor.toDateString()})`, start:new Date(cursor), end:dEnd, ms:(dEnd-cursor)});
+      cursor = startOfDay(addDays(cursor,1));
+    }
+
+    const pLastStart = startOfDay(to);
+    parts.push({label:`Last Day (${to.toDateString()})`, start:pLastStart, end:new Date(to), ms:(to-pLastStart)});
+    return parts;
+  }
+
+  function showError(msg){
+    errBox.style.display = "block";
+    errBox.textContent = msg;
+  }
+  function clearError(){
+    errBox.style.display = "none";
+    errBox.textContent = "";
+  }
+
+  function calculate(){
+    clearError();
+
+    if(!fromEl.value || !toEl.value){
+      showError("Please select both From and To date/time.");
+      return;
+    }
+
+    const from = new Date(fromEl.value);
+    const to = new Date(toEl.value);
+
+    if(isNaN(from) || isNaN(to)){
+      showError("Invalid date/time values. Please re-check.");
+      return;
+    }
+    if(to <= from){
+      showError("To Date/Time must be greater than From Date/Time.");
+      return;
+    }
+
+    const totalMs = to - from;
+    const total = format(totalMs);
+
+    // Big calculator display
+    bigTotal.textContent = `${total.days}d ${total.hours}h ${total.minutes}m ${total.seconds}s`;
+    subTotal.textContent = `Total Seconds: ${total.totalSeconds.toLocaleString()}`;
+
+    startEnd.textContent = `From: ${dtStr(from)}\nTo:   ${dtStr(to)}`;
+
+    const parts = splitParts(from,to);
+    if(parts.length === 0){
+      splitOut.textContent = "No split needed (same day).";
+      return;
+    }
+
+    let text = "";
+    parts.forEach((p,i)=>{
+      const fd = format(p.ms);
+      text += `${i+1}) ${p.label}\n`;
+      text += `   ${dtStr(p.start)}  →  ${dtStr(p.end)}\n`;
+      text += `   Worked: ${fd.days}d ${fd.hours}h ${fd.minutes}m ${fd.seconds}s  (Seconds: ${fd.totalSeconds.toLocaleString()})\n\n`;
+    });
+
+    splitOut.textContent = text.trim();
+  }
+
+  function toLocalInputValue(date){
+    const d = new Date(date.getTime() - date.getTimezoneOffset()*60000);
+    return d.toISOString().slice(0,16);
+  }
+
+  function fillExample(){
+    clearError();
+    const now = new Date();
+    const from = new Date(now);
+    from.setHours(23,0,0,0);
+
+    const to = new Date(from);
+    to.setDate(to.getDate()+1);
+    to.setHours(4,0,0,0);
+
+    fromEl.value = toLocalInputValue(from);
+    toEl.value   = toLocalInputValue(to);
+    calculate();
+  }
+
+  function clearAll(){
+    clearError();
+    fromEl.value = "";
+    toEl.value = "";
+    bigTotal.textContent = "0d 0h 0m 0s";
+    subTotal.textContent = "Total Seconds: 0";
+    startEnd.textContent = "From: -\nTo:   -";
+    splitOut.textContent = "No data yet.";
+  }
+
+  function copyResult(){
+    // copy display + details
+    const text =
+`TOTAL: ${bigTotal.textContent}
+${subTotal.textContent}
+
+${startEnd.textContent}
+
+SPLIT:
+${splitOut.textContent}`;
+
+    navigator.clipboard.writeText(text).then(()=>{
+      tzChip.textContent = "Copied ✅ (" + tz + ")";
+      setTimeout(()=> tzChip.textContent = "Timezone: " + tz, 1200);
+    }).catch(()=>{
+      showError("Copy failed. Please manually select and copy text.");
+    });
+  }
+})();
+</script>
+</body>
+</html>
